@@ -1,0 +1,4 @@
+$kind: collection
+variables:
+  token_editor: ""
+  token_admin: ""
