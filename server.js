@@ -269,6 +269,16 @@ async function daftarDestinasi(req, res, url, versi) {
   if (kategori) {
     data = data.filter((item) => item.category === kategori);
   }
+  if (versi === 'v2') {
+  const regionIdParam = url.searchParams.get('regionId');
+  if (regionIdParam !== null) {
+    const regionId = Number(regionIdParam);
+    if (!Number.isInteger(regionId) || regionId < 1) {
+      return kirimError(res, 400, 'regionId harus berupa bilangan bulat positif');
+    }
+    data = data.filter((item) => item.regionId === regionId);
+  }
+}
 
   const hasil = [];
   for (const item of data) {
