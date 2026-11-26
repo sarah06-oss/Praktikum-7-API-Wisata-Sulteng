@@ -406,8 +406,8 @@ type Region {
 
 type Weather {
     temperature: Float
-    windSpeed: Float
-    humidity: Float
+    windSpeedKmh: Float
+    windSpeed: Float @deprecated(reason: "Gunakan windSpeedKmh")    humidity: Float
     time: String
 }
 
@@ -446,6 +446,7 @@ async function ambilCuaca(region) {
     return {
         temperature: hasil.current.temperature_2m,
         windSpeed: hasil.current.wind_speed_10m,
+        windSpeedKmh: hasil.current.wind_speed_10m,
         humidity: hasil.current.relative_humidity_2m, // Eksperimen 4
         time: hasil.current.time
     };
