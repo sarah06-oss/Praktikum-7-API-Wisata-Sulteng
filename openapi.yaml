@@ -4,8 +4,8 @@ info:
   version: 2.0.0
   description: >-
     API destinasi wisata Sulawesi Tengah. Seluruh request wajib menyertakan
-    API key. Menambah dan menghapus data memerlukan token dari endpoint /login.
-    Disusun oleh
+    API key. Menambah, mengubah, dan menghapus data memerlukan token dari
+    endpoint /login. Disusun oleh
     Kadek Dwi Mahardika (F5512520049),
     Moh. Zulfikar Pulukadang (F5512520052),
     Pasha Abdul Qadir (F5512520069),
@@ -16,9 +16,10 @@ servers:
 tags:
   - name: Login
   - name: Destinations
+  - name: Regions
 security:
   - ApiKeyAuth: []
- 
+
 paths:
   /login:
     post:
@@ -39,7 +40,7 @@ paths:
                 $ref: '#/components/schemas/LoginResponse'
         '401':
           $ref: '#/components/responses/TidakDikenali'
- 
+
   /v2/destinations:
     get:
       tags: [Destinations]
@@ -91,7 +92,7 @@ paths:
           $ref: '#/components/responses/TidakValid'
         '401':
           $ref: '#/components/responses/TidakDikenali'
- 
+
   /v2/destinations/{id}:
     parameters:
       - name: id
@@ -115,6 +116,31 @@ paths:
           $ref: '#/components/responses/TidakDikenali'
         '404':
           $ref: '#/components/responses/TidakDitemukan'
+    put:
+      tags: [Destinations]
+      summary: Mengubah data destinasi
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationInput'
+      responses:
+        '200':
+          description: Destinasi berhasil diubah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
     delete:
       tags: [Destinations]
       summary: Menghapus destinasi (hanya admin)
@@ -130,7 +156,47 @@ paths:
           $ref: '#/components/responses/TidakBerhak'
         '404':
           $ref: '#/components/responses/TidakDitemukan'
- 
+
+  /v2/regions:
+    get:
+      tags: [Regions]
+      summary: Membaca daftar region
+      responses:
+        '200':
+          description: Daftar region
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Region'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /v2/regions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Nomor id region
+        schema:
+          type: integer
+          example: 2
+    get:
+      tags: [Regions]
+      summary: Membaca satu region
+      responses:
+        '200':
+          description: Data region
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Region'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
   /v1/destinations:
     get:
       tags: [Destinations]
@@ -142,7 +208,7 @@ paths:
           description: Daftar destinasi dengan field region berisi nama daerah
         '401':
           $ref: '#/components/responses/TidakDikenali'
- 
+
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -153,7 +219,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
- 
+
   schemas:
     Destination:
       type: object
@@ -183,6 +249,21 @@ components:
         regionId:
           type: integer
           example: 5
+    Region:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        name:
+          type: string
+          example: Poso
+        latitude:
+          type: number
+          example: -1.39
+        longitude:
+          type: number
+          example: 120.75
     LoginRequest:
       type: object
       required: [username, password]
@@ -210,7 +291,7 @@ components:
         error:
           type: string
           example: Destinasi dengan id 99 tidak ditemukan
- 
+
   responses:
     TidakValid:
       description: Data yang dikirim tidak lengkap atau tidak valid
