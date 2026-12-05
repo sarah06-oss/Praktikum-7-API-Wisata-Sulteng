@@ -206,8 +206,128 @@ paths:
       responses:
         '200':
           description: Daftar destinasi dengan field region berisi nama daerah
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DestinationV1'
         '401':
           $ref: '#/components/responses/TidakDikenali'
+    post:
+      tags: [Destinations]
+      summary: Menambah destinasi baru (versi lama)
+      description: Dilayani sampai 30 Juni 2027. Gunakan POST /v2/destinations.
+      deprecated: true
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationInputV1'
+      responses:
+        '201':
+          description: Destinasi berhasil ditambahkan
+          headers:
+            Location:
+              description: Alamat destinasi yang baru dibuat
+              schema:
+                type: string
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationV1'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /v1/destinations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Nomor id destinasi
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Destinations]
+      summary: Membaca satu destinasi (versi lama)
+      description: Dilayani sampai 30 Juni 2027. Gunakan GET /v2/destinations/{id}.
+      deprecated: true
+      responses:
+        '200':
+          description: Data destinasi dengan field region berisi nama daerah
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationV1'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    put:
+      tags: [Destinations]
+      summary: Mengubah data destinasi (versi lama)
+      description: Dilayani sampai 30 Juni 2027. Gunakan PUT /v2/destinations/{id}.
+      deprecated: true
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationInputV1'
+      responses:
+        '200':
+          description: Destinasi berhasil diubah
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationV1'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    delete:
+      tags: [Destinations]
+      summary: Menghapus destinasi (versi lama, hanya admin)
+      description: Dilayani sampai 30 Juni 2027. Gunakan DELETE /v2/destinations/{id}.
+      deprecated: true
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      responses:
+        '204':
+          description: Destinasi berhasil dihapus, tanpa body
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '403':
+          $ref: '#/components/responses/TidakBerhak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
 
 components:
   securitySchemes:
@@ -264,6 +384,34 @@ components:
         longitude:
           type: number
           example: 120.75
+    DestinationV1:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Danau Poso
+        region:
+          type: string
+          example: Poso
+        category:
+          type: string
+          example: danau
+    DestinationInputV1:
+      type: object
+      required: [name, category, region]
+      properties:
+        name:
+          type: string
+          example: Air Terjun Wera
+        category:
+          type: string
+          example: alam
+        region:
+          type: string
+          example: Sigi
     LoginRequest:
       type: object
       required: [username, password]
@@ -317,3 +465,10 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+
+  headers:
+    Sunset:
+      description: Tanggal v1 berhenti dilayani
+      schema:
+        type: string
+        example: Wed, 30 Jun 2027 00:00:00 GMT
